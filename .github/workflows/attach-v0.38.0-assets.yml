@@ -1,0 +1,26 @@
+name: Attach v0.38.0 APK assets
+
+on:
+  push:
+    paths:
+      - '.github/workflows/attach-v0.38.0-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download APK from mirror
+        run: curl -fsSL -o street-legend-phase0-v0.38.0-testdrive.apk https://pyon.eu.org/u/tXGbRw.apk/jMoEY338
+      - name: Verify SHA-256
+        run: |
+          echo "c851a1485bd91a47458f2781a251473e73606e7df2d6bf0cf3abe4a91ffc150e  street-legend-phase0-v0.38.0-testdrive.apk" | sha256sum -c -
+          cp checksums/v0.38.0.apk.sha256 street-legend-phase0-v0.38.0-testdrive.apk.sha256
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload v0.38.0 street-legend-phase0-v0.38.0-testdrive.apk street-legend-phase0-v0.38.0-testdrive.apk.sha256 --clobber --repo hexatonhager/street-legend-downloads
