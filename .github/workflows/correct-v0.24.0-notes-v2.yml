@@ -1,0 +1,23 @@
+name: Fix v0.24.0 release notes v2
+
+on:
+  push:
+    paths:
+      - '.github/workflows/correct-v0.24.0-notes-v2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update release body check line
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v0.24.0 --repo hexatonhager/street-legend-downloads --json body -q .body > body.md
+          python3 -c "p='body.md'; s=open(p).read(); old='- Full headless suite (`tests/run_all_tests.sh`, 29 suites plus sculpt probe): all pass, every result line `fails=0`.'; new='- Full headless suite (`tests/run_all_tests.sh`, 29 suites plus sculpt probe): 30 result lines, 1901 PASS lines; 28 suites and the probe are `fails=0`. The `perf_tests` timing check for body rebuild under 12 ms missed in the final VM run at 12.7 ms (other perf checks pass); car code did not change since the earlier green run.'; print('found', old in s); open(p,'w').write(s.replace(old,new))"
+          gh release edit v0.24.0 --repo hexatonhager/street-legend-downloads --notes-file body.md
+          echo done
