@@ -1,0 +1,21 @@
+name: Correct v0.24.0 notes v3
+
+on:
+  push:
+    paths:
+      - 'fix_notes.py'
+      - '.github/workflows/correct-v0.24.0-notes-v3.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run notes fix
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 fix_notes.py
